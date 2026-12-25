@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="FlashRush — limited-time deals, live inventory and instant checkout prototype." />
+  <title>FlashRush — The Drop Is Live</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/index.css">
+</head>
+<body>
+  <div class="topline">⚡ The drop is live — limited stock, no second chances</div>
+  <header>
+    <div class="shell nav">
+      <div class="brand"><span class="brand-mark">ϟ</span> flashrush<span style="color:var(--orange)">.</span></div>
+      <nav class="navlinks"><a href="#deals">Today's deals</a><a href="#how">How it works</a><a href="#footer">About</a></nav>
+      <div class="nav-actions"><button class="icon-btn" aria-label="Cart">⌑</button><button class="admin-btn" id="adminToggle">ADMIN ↗</button></div>
+    </div>
+  </header>
+
+  <main class="storefront" id="storefront">
+    <section class="shell hero">
+      <div>
+        <div class="eyebrow"><span class="live-dot"></span> Live flash event · Drop #024</div>
+        <h1>Big deals.<br><span>Small windows.</span></h1>
+        <p class="hero-copy">The best gear. The lowest prices. A limited number of units. When the timer hits zero, this drop is gone.</p>
+        <div class="timer-wrap">
+          <span class="timer-label">Sale ends in</span>
+          <div class="timer">
+            <div class="timebox"><strong id="hours">00</strong><small>Hours</small></div>
+            <div class="timebox"><strong id="minutes">14</strong><small>Mins</small></div>
+            <div class="timebox"><strong id="seconds">59</strong><small>Secs</small></div>
+          </div>
+        </div>
+      </div>
+      <div class="hero-art">
+        <div class="deal-sticker">UP TO<br><span style="font-size:23px">60%</span><br>OFF</div>
+        <div class="hero-product">🎧</div>
+        <div class="art-caption"><div><small>Today's spotlight</small><strong>Sound without limits.</strong></div><small>01 / 04</small></div>
+      </div>
+    </section>
+
+    <section class="shell" id="deals">
+      <div class="section-head">
+        <div><div class="eyebrow">✦ Curated for the drop</div><h2>Hot right now<span style="color:var(--orange)">.</span></h2><p>Real-time stock simulation · Prototype inventory</p></div>
+        <div class="filter-row"><button class="filter active" data-filter="all">All deals</button><button class="filter" data-filter="tech">Tech</button><button class="filter" data-filter="lifestyle">Lifestyle</button></div>
+      </div>
+      <div class="products" id="productGrid"></div>
+    </section>
+
+    <section class="shell" id="how">
+      <div class="trust">
+        <div class="trust-item"><span class="trust-icon">⚡</span><div><b>Fast checkout</b>Less waiting, more winning</div></div>
+        <div class="trust-item"><span class="trust-icon">◈</span><div><b>Live stock count</b>Know what's left</div></div>
+        <div class="trust-item"><span class="trust-icon">♧</span><div><b>Secure by design</b>Built for fair purchases</div></div>
+      </div>
+    </section>
+  </main>
+
+  <section class="shell dashboard" id="dashboard">
+    <div class="dash-head"><div><div class="eyebrow">Control room · Demo data</div><h2>Overview<span style="color:var(--orange)">.</span></h2></div><button class="back-btn" id="backToStore">← Back to storefront</button></div>
+    <div class="metrics">
+      <div class="metric"><label>Gross sales</label><strong id="grossSales">₹0</strong><small>↑ Live prototype total</small></div>
+      <div class="metric"><label>Orders placed</label><strong id="orderCount">0</strong><small>↑ This flash event</small></div>
+      <div class="metric"><label>Units reserved</label><strong id="unitsReserved">0</strong><small>Across all products</small></div>
+      <div class="metric"><label>Inventory left</label><strong id="inventoryLeft">44</strong><small>Live demo stock</small></div>
+    </div>
+    <div class="dash-grid">
+      <div class="dash-panel"><h3>Inventory overview</h3><div class="inventory-row" style="border:0;color:#89939e;font-size:9px;text-transform:uppercase"><b>Product</b><b>Available</b><b>Reserved</b></div><div id="inventoryList"></div></div>
+      <div class="dash-panel"><h3>Recent orders</h3><div id="recentOrders"><p style="color:var(--muted);font-size:12px">No orders yet. Purchases will appear here.</p></div></div>
+    </div>
+  </section>
+
+  <footer class="shell" id="footer"><div><div class="footer-brand">ϟ flashrush.</div><p>Fast drops. Fair chances.</p></div><div>Frontend prototype · Inventory data stored in this browser</div><div>© 2025 FlashRush concept</div></footer>
+
+  <div class="modal-backdrop" id="purchaseModal">
+    <div class="modal">
+      <div class="modal-top"><span class="eyebrow">Quick reserve</span><button class="close" id="closeModal">×</button></div>
+      <div class="modal-product" id="modalEmoji">🎧</div>
+      <h3 id="modalName">Product name</h3><p id="modalDescription">Limited-time deal.</p>
+      <div class="qty-row"><div><div style="font-size:11px;color:var(--muted)">Quantity</div><b id="modalPrice">₹0</b></div><div class="qty-control"><button id="qtyMinus">−</button><b id="qtyValue">1</b><button id="qtyPlus">+</button></div></div>
+      <button class="confirm" id="confirmPurchase">RESERVE NOW →</button>
+      <p style="text-align:center;margin-bottom:0">Demo only — no payment will be collected.</p>
+    </div>
+  </div>
+  <div class="toast" id="toast">Reservation confirmed!</div>
+
+  <script src="js/index.js" defer></script>
+</body>
+</html>
