@@ -1,12 +1,21 @@
+/* Hide scrollbar but keep scrolling enabled */
+
+html {
+    scrollbar-width: none; /* Firefox */
+}
+
+html::-webkit-scrollbar {
+    display: none; /* Chrome, Brave, Safari */
+}
 :root {
-    --background: #0b0d10;
-    --surface: #12161b;
-    --surface-light: #191f26;
+    --background: #f1f2f5;
+    --surface: rgba(11, 13, 16, 0.888);
+    --surface-light: rgba(11, 13, 16, 0.793);
     --border: #29313a;
     --text: #f4f6f8;
     --muted: #929ba6;
-    --orange: #ff6b35;
-    --orange-light: #ff8a55;
+    --purple: #6414c5;
+    --purple-light: #833fd1;
     --green: #56d6a0;
     --radius: 16px;
 }
@@ -42,15 +51,15 @@ button:disabled {
 }
 
 .brand-dot {
-    color: var(--orange);
+    color: var(--green);
 }
 
 /* 2. Announcement bar and navigation */
 
 .announcement {
     padding: 10px 16px;
-    background: var(--orange);
-    color: #21110b;
+    background: var(--purple);
+    color: #ffffff;
     text-align: center;
     font-size: 11px;
     font-weight: 800;
@@ -63,7 +72,7 @@ button:disabled {
     top: 0;
     z-index: 10;
     border-bottom: 1px solid var(--border);
-    background: rgba(11, 13, 16, 0.94);
+    background: var(--surface);
     backdrop-filter: blur(14px);
 }
 
@@ -91,7 +100,7 @@ button:disabled {
     display: grid;
     place-items: center;
     border-radius: 10px;
-    background: var(--orange);
+    background: var(--purple);
     color: #21110b;
 }
 
@@ -109,9 +118,36 @@ button:disabled {
 .nav-links a:hover {
     color: var(--text);
 }
+.search-bar {
+    display: flex;
+    width: 380px;
+    border-radius: 30px;
+    overflow: hidden;
+    /* box-shadow: 0 0 8px rgba(0, 0, 0, 0.2); */
+    border: var(--purple-light) 1px solid;
+}
 
-.admin-button,
-.secondary-button {
+.search-bar input {
+    flex: 1;
+    min-width: 0;
+    padding: 11px 14px;
+    background: #1b2026;
+    border: none;
+    color: white;
+    outline: none;
+ 
+}
+
+.search-bar button {
+    padding: 11px 18px;
+    background: var(--purple-light);
+    border: none;
+    
+    font-weight: 700;
+    color: whitesmoke;
+}
+
+.admin-button {
     padding: 11px 15px;
     border: 1px solid var(--border);
     border-radius: 10px;
@@ -120,10 +156,19 @@ button:disabled {
     font-size: 12px;
     font-weight: 700;
 }
+.secondary-button{
+    padding: 11px 15px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--muted);
+    color: var(--green);
+    font-size: 12px;
+    font-weight: 700;
 
+}
 .admin-button:hover,
 .secondary-button:hover {
-    border-color: var(--orange);
+    border-color: var(--purple);
 }
 
 /* 3. Hero section and countdown */
@@ -138,7 +183,7 @@ button:disabled {
 }
 
 .eyebrow {
-    color: var(--orange-light);
+    color: var(--purple-light);
     font-size: 11px;
     font-weight: 800;
     letter-spacing: 0.13em;
@@ -151,7 +196,7 @@ button:disabled {
     height: 7px;
     margin-right: 7px;
     border-radius: 50%;
-    background: var(--orange);
+    background: var(--purple);
 }
 
 .hero h1 {
@@ -161,7 +206,7 @@ button:disabled {
 }
 
 .hero h1 span {
-    color: var(--orange);
+    color: var(--purple);
 }
 
 .hero-description,
@@ -243,8 +288,8 @@ button:disabled {
     z-index: 1;
     padding: 12px;
     border-radius: 50%;
-    background: var(--orange);
-    color: #21110b;
+    background: var(--purple);
+    color: #fbfbfb;
     font-size: 11px;
     font-weight: 800;
     text-align: center;
@@ -320,9 +365,10 @@ button:disabled {
 
 .filter-button.active,
 .filter-button:hover {
-    border-color: var(--orange);
-    background: #ff6b3518;
-    color: var(--orange-light);
+    border-color: var(--purple);
+    background: rgba(197, 98, 255, 0.304);
+    color: var(--purple-light);
+    
 }
 
 .product-grid {
@@ -363,8 +409,9 @@ button:disabled {
     left: 13px;
     padding: 6px 8px;
     border-radius: 5px;
-    background: var(--orange);
-    color: #21110b;
+    background: var(--purple);
+   
+    color: white;
     font-size: 9px;
     font-weight: 800;
 }
@@ -428,7 +475,7 @@ button:disabled {
 .stock-bar-fill {
     height: 100%;
     border-radius: inherit;
-    background: var(--orange);
+    background: var(--purple);
 }
 
 .buy-button,
@@ -438,8 +485,8 @@ button:disabled {
     padding: 12px;
     border: 0;
     border-radius: 9px;
-    background: var(--orange);
-    color: #21110b;
+    background: var(--purple);
+    color: #ffffff;
     font-size: 11px;
     font-weight: 800;
     text-transform: uppercase;
@@ -447,7 +494,7 @@ button:disabled {
 
 .buy-button:hover,
 .confirm-button:hover {
-    background: var(--orange-light);
+    background: var(--purple-light);
 }
 
 .buy-button:disabled {
@@ -609,6 +656,7 @@ button:disabled {
 /* 7. Admin dashboard */
 
 .dashboard {
+   min-height: 100vh;
     padding-top: 42px;
     padding-bottom: 65px;
 }

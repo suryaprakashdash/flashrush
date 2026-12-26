@@ -396,22 +396,22 @@ function renderRecentOrders() {
 }
 
 // Switch between the storefront and the admin dashboard.
-document.getElementById("adminToggle").addEventListener("click", () => {
-    storefront.hidden = true;
-    dashboard.hidden = false;
-    document.querySelector(".site-footer").hidden = true;
+// document.getElementById("adminToggle").addEventListener("click", () => {
+//     storefront.hidden = true;
+//     dashboard.hidden = false;
+//     document.querySelector(".site-footer").hidden = true;
 
-    renderDashboard();
-    window.scrollTo(0, 0);
-});
+//     renderDashboard();
+//     window.scrollTo(0, 0);
+// });
 
-document.getElementById("backToStore").addEventListener("click", () => {
-    dashboard.hidden = true;
-    storefront.hidden = false;
-    document.querySelector(".site-footer").hidden = false;
+// document.getElementById("backToStore").addEventListener("click", () => {
+//     dashboard.hidden = true;
+//     storefront.hidden = false;
+//     document.querySelector(".site-footer").hidden = false;
 
-    window.scrollTo(0, 0);
-});
+//     window.scrollTo(0, 0);
+// });
 
 // --------------------------------------------------
 // 8. Countdown timer

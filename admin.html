@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="FlashRush - limited-time deals and flash sales.">
+    <title>FlashRush | The Drop Is Live</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="./css/index.css">
+    <script src="./js/index.js" defer></script>
+    <script src="./js/navigation.js" defer></script>
+</head>
+<body>
+      <main >
+    <section class="container dashboard" id="dashboard">
+        <div class="dashboard-heading">
+            <div>
+                <p class="eyebrow">Control room · Demo data</p>
+                <h2 class="eyebrow">Overview<span class="brand-dot">.</span></h2>
+            </div>
+            <button class="secondary-button" id="backToStore" type="button">← Back to storefront</button>
+        </div>
+
+        <div class="metrics-grid">
+            <article class="metric-card">
+                <span>Gross sales</span>
+                <strong id="grossSales">₹0</strong>
+                <small>Demo order total</small>
+            </article>
+            <article class="metric-card">
+                <span>Orders placed</span>
+                <strong id="orderCount">0</strong>
+                <small>This flash event</small>
+            </article>
+            <article class="metric-card">
+                <span>Units reserved</span>
+                <strong id="unitsReserved">0</strong>
+                <small>Across all products</small>
+            </article>
+            <article class="metric-card">
+                <span>Inventory left</span>
+                <strong id="inventoryLeft">0</strong>
+                <small>Available demo stock</small>
+            </article>
+        </div>
+
+        <div class="dashboard-grid">
+            <section class="dashboard-panel">
+                <h3>Inventory overview</h3>
+                <div class="inventory-table" id="inventoryList"></div>
+            </section>
+
+            <section class="dashboard-panel">
+                <h3>Recent orders</h3>
+                <div id="recentOrders" class="recent-orders">
+                    <p class="empty-message">No orders yet. Demo reservations will appear here.</p>
+                </div>
+            </section>
+        </div>
+    </section>
+    </main>
+</script>
+</body>
+</html>
