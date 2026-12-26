@@ -1,78 +1,461 @@
-const initialProducts = [
-      {id:1,name:"Sonic Pro Headphones",category:"tech",label:"AUDIO",emoji:"🎧",price:4999,old:7999,stock:4,total:10,description:"Immersive sound, adaptive noise cancellation and all-day comfort."},
-      {id:2,name:"Aero Smart Watch",category:"tech",label:"WEARABLES",emoji:"⌚",price:2999,old:5999,stock:8,total:20,description:"A bright display, fitness tracking and a battery made for busy days."},
-      {id:3,name:"Street Runner Sneakers",category:"lifestyle",label:"STYLE",emoji:"👟",price:2199,old:3999,stock:2,total:12,description:"Lightweight everyday sneakers with a clean streetwear silhouette."},
-      {id:4,name:"Studio Mini Speaker",category:"tech",label:"AUDIO",emoji:"🔊",price:1799,old:2999,stock:30,total:30,description:"Compact wireless sound with punchy bass for every room."}
-    ];
-    const STORAGE_KEY = "flashrush-prototype-v1";
-    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || {products:initialProducts,orders:[]};
-    let selectedId = null, quantity = 1, filter = "all";
-    const money = n => "₹" + n.toLocaleString("en-IN");
-    const save = () => localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    const getProduct = id => state.products.find(p => p.id === id);
+/*
+ * FlashRush
+ * Frontend prototype interactions
+ *
+ * This file handles:
+ * 1. Product display and category filters
+ * 2. Demo reservations
+ * 3. The admin dashboard
+ * 4. The sale countdown
+ *
+ * Important: LocalStorage only saves data in this browser.
+ * It does not protect inventory across multiple users.
+ */
 
-    function renderProducts(){
-      const grid = document.getElementById("productGrid");
-      const list = state.products.filter(p => filter === "all" || p.category === filter);
-      grid.innerHTML = list.map(p => {
-        const sold = p.total-p.stock, percent = Math.max(0, p.stock/p.total*100);
-        return `<article class="product-card">
-          <div class="product-visual"><span class="tag">${p.stock<=4 && p.stock>0 ? "ALMOST GONE" : p.label}</span><button class="heart" aria-label="Add to wishlist">♡</button><span class="emoji">${p.emoji}</span></div>
-          <div class="product-info"><div class="category">${p.category}</div><h3>${p.name}</h3>
-            <div class="price-line"><span class="price">${money(p.price)}</span><span class="old-price">${money(p.old)}</span><span class="discount">${Math.round((1-p.price/p.old)*100)}% OFF</span></div>
-            <div class="stock-row"><span>${p.stock===0?"Sold out":p.stock+" left in this drop"}</span><span>${Math.round(sold/p.total*100)}% claimed</span></div>
-            <div class="stockbar"><span style="width:${percent}%"></span></div>
-            <button class="buy-btn" data-buy="${p.id}" ${p.stock===0?"disabled":""}>${p.stock===0?"SOLD OUT":"GRAB THIS DEAL →"}</button>
-          </div></article>`;
-      }).join("");
-      grid.querySelectorAll("[data-buy]").forEach(b=>b.addEventListener("click",()=>openModal(Number(b.dataset.buy))));
-    }
-    function openModal(id){
-      selectedId=id; quantity=1; const p=getProduct(id);
-      document.getElementById("modalEmoji").textContent=p.emoji;
-      document.getElementById("modalName").textContent=p.name;
-      document.getElementById("modalDescription").textContent=p.description;
-      document.getElementById("modalPrice").textContent=money(p.price);
-      document.getElementById("qtyValue").textContent=quantity;
-      document.getElementById("purchaseModal").classList.add("show");
-      updateQuantity();
-    }
-    function updateQuantity(){
-      const p=getProduct(selectedId);
-      document.getElementById("qtyValue").textContent=quantity;
-      document.getElementById("modalPrice").textContent=money(p.price*quantity);
-      document.getElementById("qtyMinus").disabled=quantity<=1;
-      document.getElementById("qtyPlus").disabled=quantity>=Math.min(5,p.stock);
-      document.getElementById("confirmPurchase").disabled=p.stock<quantity;
-    }
-    function closeModal(){document.getElementById("purchaseModal").classList.remove("show")}
-    function toast(message){const t=document.getElementById("toast");t.textContent=message;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2600)}
-    function reserve(){
-      const p=getProduct(selectedId);
-      if(!p || p.stock<quantity){toast("Sorry, that quantity is no longer available.");closeModal();return}
-      p.stock-=quantity;
-      const order={id:"FR-"+String(Date.now()).slice(-6),name:p.name,quantity,total:p.price*quantity,time:new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})};
-      state.orders.unshift(order);save();renderProducts();renderDashboard();closeModal();toast("✓ Reserved! Your demo order is "+order.id);
-    }
-    function renderDashboard(){
-      const reserved=state.orders.reduce((s,o)=>s+o.quantity,0), sales=state.orders.reduce((s,o)=>s+o.total,0), left=state.products.reduce((s,p)=>s+p.stock,0);
-      document.getElementById("grossSales").textContent=money(sales);
-      document.getElementById("orderCount").textContent=state.orders.length;
-      document.getElementById("unitsReserved").textContent=reserved;
-      document.getElementById("inventoryLeft").textContent=left;
-      document.getElementById("inventoryList").innerHTML=state.products.map(p=>`<div class="inventory-row"><div>${p.emoji} ${p.name}</div><b>${p.stock}</b><span class="status">${p.stock===0?"Sold out":"In stock"}</span></div>`).join("");
-      document.getElementById("recentOrders").innerHTML=state.orders.length?state.orders.slice(0,5).map(o=>`<div class="order-item"><div><b>${o.id}</b><small>${o.name} · Qty ${o.quantity} · ${o.time}</small></div><b>${money(o.total)}</b></div>`).join(""):'<p style="color:var(--muted);font-size:12px">No orders yet. Purchases will appear here.</p>';
-    }
-    document.querySelectorAll(".filter").forEach(b=>b.addEventListener("click",()=>{filter=b.dataset.filter;document.querySelectorAll(".filter").forEach(x=>x.classList.toggle("active",x===b));renderProducts()}));
-    document.getElementById("adminToggle").addEventListener("click",()=>{document.getElementById("storefront").classList.add("hidden");document.getElementById("dashboard").classList.add("show");document.querySelector("footer").style.display="none";renderDashboard();window.scrollTo(0,0)});
-    document.getElementById("backToStore").addEventListener("click",()=>{document.getElementById("storefront").classList.remove("hidden");document.getElementById("dashboard").classList.remove("show");document.querySelector("footer").style.display="flex";window.scrollTo(0,0)});
-    document.getElementById("closeModal").addEventListener("click",closeModal);
-    document.getElementById("purchaseModal").addEventListener("click",e=>{if(e.target.id==="purchaseModal")closeModal()});
-    document.getElementById("qtyMinus").addEventListener("click",()=>{quantity=Math.max(1,quantity-1);updateQuantity()});
-    document.getElementById("qtyPlus").addEventListener("click",()=>{const p=getProduct(selectedId);quantity=Math.min(5,p.stock,quantity+1);updateQuantity()});
-    document.getElementById("confirmPurchase").addEventListener("click",reserve);
-    renderProducts();renderDashboard();
+// --------------------------------------------------
+// 1. Demo product data and application state
+// --------------------------------------------------
 
-    let remaining=15*60;
-    function tick(){const h=Math.floor(remaining/3600),m=Math.floor((remaining%3600)/60),s=remaining%60;document.getElementById("hours").textContent=String(h).padStart(2,"0");document.getElementById("minutes").textContent=String(m).padStart(2,"0");document.getElementById("seconds").textContent=String(s).padStart(2,"0");if(remaining>0)remaining--;}
-    tick();setInterval(tick,1000);
+const startingProducts = [
+    {
+        id: 1,
+        name: "Sonic Pro Headphones",
+        category: "tech",
+        tag: "AUDIO",
+        emoji: "🎧",
+        price: 4999,
+        originalPrice: 7999,
+        stock: 4,
+        totalStock: 10,
+        description: "Immersive sound, adaptive noise cancellation and all-day comfort."
+    },
+    {
+        id: 2,
+        name: "Aero Smart Watch",
+        category: "tech",
+        tag: "WEARABLES",
+        emoji: "⌚",
+        price: 2999,
+        originalPrice: 5999,
+        stock: 8,
+        totalStock: 20,
+        description: "A bright display, fitness tracking and a battery made for busy days."
+    },
+    {
+        id: 3,
+        name: "Street Runner Sneakers",
+        category: "lifestyle",
+        tag: "STYLE",
+        emoji: "👟",
+        price: 2199,
+        originalPrice: 3999,
+        stock: 2,
+        totalStock: 12,
+        description: "Lightweight everyday sneakers with a clean streetwear silhouette."
+    },
+    {
+        id: 4,
+        name: "Studio Mini Speaker",
+        category: "tech",
+        tag: "AUDIO",
+        emoji: "🔊",
+        price: 1799,
+        originalPrice: 2999,
+        stock: 30,
+        totalStock: 30,
+        description: "Compact wireless sound with punchy bass for every room."
+    }
+];
+
+const STORAGE_KEY = "flashrush-demo-data";
+
+let appData = loadSavedData();
+let selectedProductId = null;
+let selectedQuantity = 1;
+let activeFilter = "all";
+
+// --------------------------------------------------
+// 2. Find page elements once
+// --------------------------------------------------
+
+const productGrid = document.getElementById("productGrid");
+const purchaseModal = document.getElementById("purchaseModal");
+const toast = document.getElementById("toast");
+const dashboard = document.getElementById("dashboard");
+const storefront = document.getElementById("storefront");
+
+// --------------------------------------------------
+// 3. Data helpers
+// --------------------------------------------------
+
+function loadSavedData() {
+    const savedData = localStorage.getItem(STORAGE_KEY);
+
+    if (savedData) {
+        try {
+            return JSON.parse(savedData);
+        } catch (error) {
+            console.warn("Saved demo data could not be read. Starting fresh.", error);
+        }
+    }
+
+    return {
+        products: startingProducts.map(product => ({ ...product })),
+        orders: []
+    };
+}
+
+function saveData() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+}
+
+function findProduct(productId) {
+    return appData.products.find(product => product.id === productId);
+}
+
+function formatPrice(amount) {
+    return "₹" + amount.toLocaleString("en-IN");
+}
+
+// --------------------------------------------------
+// 4. Storefront: display products and filter them
+// --------------------------------------------------
+
+function renderProducts() {
+    const visibleProducts = appData.products.filter(product => {
+        return activeFilter === "all" || product.category === activeFilter;
+    });
+
+    productGrid.innerHTML = visibleProducts.map(createProductCard).join("");
+
+    // Attach a click event to each product's reserve button.
+    document.querySelectorAll("[data-product-id]").forEach(button => {
+        button.addEventListener("click", () => {
+            const productId = Number(button.dataset.productId);
+            openPurchaseModal(productId);
+        });
+    });
+}
+
+function createProductCard(product) {
+    const claimedStock = product.totalStock - product.stock;
+    const claimedPercentage = Math.round((claimedStock / product.totalStock) * 100);
+    const stockPercentage = (product.stock / product.totalStock) * 100;
+    const discount = Math.round(
+        (1 - product.price / product.originalPrice) * 100
+    );
+
+    const stockMessage = product.stock === 0
+        ? "Sold out"
+        : `${product.stock} left in this drop`;
+
+    const buttonText = product.stock === 0
+        ? "Sold out"
+        : "Grab this deal →";
+
+    return `
+        <article class="product-card">
+            <div class="product-image">
+                <span class="product-tag">${product.tag}</span>
+                <span class="product-emoji" aria-hidden="true">${product.emoji}</span>
+            </div>
+
+            <div class="product-details">
+                <span class="product-category">${product.category}</span>
+                <h3 class="product-name">${product.name}</h3>
+
+                <div class="price-row">
+                    <strong class="product-price">${formatPrice(product.price)}</strong>
+                    <span class="old-price">${formatPrice(product.originalPrice)}</span>
+                    <span class="discount">${discount}% OFF</span>
+                </div>
+
+                <div class="stock-labels">
+                    <span>${stockMessage}</span>
+                    <span>${claimedPercentage}% claimed</span>
+                </div>
+
+                <div class="stock-bar">
+                    <div class="stock-bar-fill" style="width: ${stockPercentage}%"></div>
+                </div>
+
+                <button
+                    class="buy-button"
+                    data-product-id="${product.id}"
+                    type="button"
+                    ${product.stock === 0 ? "disabled" : ""}
+                >
+                    ${buttonText}
+                </button>
+            </div>
+        </article>
+    `;
+}
+
+// Change the active category when a filter is clicked.
+document.querySelectorAll(".filter-button").forEach(button => {
+    button.addEventListener("click", () => {
+        activeFilter = button.dataset.filter;
+
+        document.querySelectorAll(".filter-button").forEach(filterButton => {
+            filterButton.classList.toggle("active", filterButton === button);
+        });
+
+        renderProducts();
+    });
+});
+
+// --------------------------------------------------
+// 5. Purchase modal and quantity controls
+// --------------------------------------------------
+
+function openPurchaseModal(productId) {
+    const product = findProduct(productId);
+
+    if (!product || product.stock === 0) {
+        showToast("Sorry, this product is sold out.");
+        return;
+    }
+
+    selectedProductId = productId;
+    selectedQuantity = 1;
+
+    document.getElementById("modalEmoji").textContent = product.emoji;
+    document.getElementById("modalName").textContent = product.name;
+    document.getElementById("modalDescription").textContent = product.description;
+
+    updateModalDetails();
+    purchaseModal.hidden = false;
+}
+
+function closePurchaseModal() {
+    purchaseModal.hidden = true;
+    selectedProductId = null;
+}
+
+function updateModalDetails() {
+    const product = findProduct(selectedProductId);
+
+    if (!product) {
+        return;
+    }
+
+    document.getElementById("qtyValue").textContent = selectedQuantity;
+    document.getElementById("modalPrice").textContent = formatPrice(
+        product.price * selectedQuantity
+    );
+
+    document.getElementById("qtyMinus").disabled = selectedQuantity <= 1;
+    document.getElementById("qtyPlus").disabled =
+        selectedQuantity >= Math.min(5, product.stock);
+
+    document.getElementById("confirmPurchase").disabled =
+        product.stock < selectedQuantity;
+}
+
+document.getElementById("closeModal").addEventListener("click", closePurchaseModal);
+
+purchaseModal.addEventListener("click", event => {
+    if (event.target === purchaseModal) {
+        closePurchaseModal();
+    }
+});
+
+document.getElementById("qtyMinus").addEventListener("click", () => {
+    selectedQuantity = Math.max(1, selectedQuantity - 1);
+    updateModalDetails();
+});
+
+document.getElementById("qtyPlus").addEventListener("click", () => {
+    const product = findProduct(selectedProductId);
+
+    if (!product) {
+        return;
+    }
+
+    selectedQuantity = Math.min(5, product.stock, selectedQuantity + 1);
+    updateModalDetails();
+});
+
+// --------------------------------------------------
+// 6. Demo reservation
+// --------------------------------------------------
+
+function reserveProduct() {
+    const product = findProduct(selectedProductId);
+
+    // Check stock again before changing the demo inventory.
+    if (!product || product.stock < selectedQuantity) {
+        showToast("Sorry, the requested quantity is unavailable.");
+        closePurchaseModal();
+        return;
+    }
+
+    product.stock -= selectedQuantity;
+
+    const newOrder = {
+        id: "FR-" + Date.now().toString().slice(-6),
+        productName: product.name,
+        quantity: selectedQuantity,
+        total: product.price * selectedQuantity,
+        time: new Date().toLocaleTimeString([], {
+            hour: "2-digit",
+            minute: "2-digit"
+        })
+    };
+
+    appData.orders.unshift(newOrder);
+
+    saveData();
+    renderProducts();
+    renderDashboard();
+    closePurchaseModal();
+
+    showToast(`Reservation confirmed! Order ${newOrder.id}`);
+}
+
+document.getElementById("confirmPurchase").addEventListener("click", reserveProduct);
+
+// --------------------------------------------------
+// 7. Admin dashboard
+// --------------------------------------------------
+
+function renderDashboard() {
+    const totalSales = appData.orders.reduce((sum, order) => {
+        return sum + order.total;
+    }, 0);
+
+    const totalUnitsReserved = appData.orders.reduce((sum, order) => {
+        return sum + order.quantity;
+    }, 0);
+
+    const availableStock = appData.products.reduce((sum, product) => {
+        return sum + product.stock;
+    }, 0);
+
+    document.getElementById("grossSales").textContent = formatPrice(totalSales);
+    document.getElementById("orderCount").textContent = appData.orders.length;
+    document.getElementById("unitsReserved").textContent = totalUnitsReserved;
+    document.getElementById("inventoryLeft").textContent = availableStock;
+
+    renderInventoryList();
+    renderRecentOrders();
+}
+
+function renderInventoryList() {
+    const inventoryList = document.getElementById("inventoryList");
+
+    const heading = `
+        <div class="inventory-heading">
+            <strong>Product</strong>
+            <strong>Available</strong>
+            <strong>Status</strong>
+        </div>
+    `;
+
+    const rows = appData.products.map(product => {
+        const status = product.stock === 0 ? "Sold out" : "In stock";
+
+        return `
+            <div class="inventory-row">
+                <strong>${product.emoji} ${product.name}</strong>
+                <span>${product.stock}</span>
+                <span>${status}</span>
+            </div>
+        `;
+    }).join("");
+
+    inventoryList.innerHTML = heading + rows;
+}
+
+function renderRecentOrders() {
+    const recentOrders = document.getElementById("recentOrders");
+
+    if (appData.orders.length === 0) {
+        recentOrders.innerHTML = `
+            <p class="empty-message">
+                No orders yet. Demo reservations will appear here.
+            </p>
+        `;
+        return;
+    }
+
+    recentOrders.innerHTML = appData.orders.slice(0, 5).map(order => {
+        return `
+            <div class="order-row">
+                <div>
+                    <strong>${order.id}</strong>
+                    <small>
+                        ${order.productName} · Qty ${order.quantity} · ${order.time}
+                    </small>
+                </div>
+                <strong>${formatPrice(order.total)}</strong>
+            </div>
+        `;
+    }).join("");
+}
+
+// Switch between the storefront and the admin dashboard.
+document.getElementById("adminToggle").addEventListener("click", () => {
+    storefront.hidden = true;
+    dashboard.hidden = false;
+    document.querySelector(".site-footer").hidden = true;
+
+    renderDashboard();
+    window.scrollTo(0, 0);
+});
+
+document.getElementById("backToStore").addEventListener("click", () => {
+    dashboard.hidden = true;
+    storefront.hidden = false;
+    document.querySelector(".site-footer").hidden = false;
+
+    window.scrollTo(0, 0);
+});
+
+// --------------------------------------------------
+// 8. Countdown timer
+// --------------------------------------------------
+
+let secondsRemaining = 15 * 60;
+
+function updateCountdown() {
+    const hours = Math.floor(secondsRemaining / 3600);
+    const minutes = Math.floor((secondsRemaining % 3600) / 60);
+    const seconds = secondsRemaining % 60;
+
+    document.getElementById("hours").textContent = String(hours).padStart(2, "0");
+    document.getElementById("minutes").textContent = String(minutes).padStart(2, "0");
+    document.getElementById("seconds").textContent = String(seconds).padStart(2, "0");
+
+    if (secondsRemaining > 0) {
+        secondsRemaining--;
+    }
+}
+
+// --------------------------------------------------
+// 9. Small toast notification
+// --------------------------------------------------
+
+let toastTimeout;
+
+function showToast(message) {
+    toast.textContent = message;
+    toast.classList.add("show");
+
+    clearTimeout(toastTimeout);
+
+    toastTimeout = setTimeout(() => {
+        toast.classList.remove("show");
+    }, 2500);
+}
+
+// --------------------------------------------------
+// 10. Start the application
+// --------------------------------------------------
+
+renderProducts();
+renderDashboard();
+updateCountdown();
+
+setInterval(updateCountdown, 1000);
