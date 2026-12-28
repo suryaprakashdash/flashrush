@@ -61,12 +61,17 @@
     ];
 
     
+
 function createInitialData() {
     return {
         products: startingProducts.map(product => ({ ...product })),
         orders: [],
 
-        // Default Spotlight shown when the website is opened for the first time
+        countdown: {
+            enabled: true,
+            durationMinutes: 15
+        },
+
         spotlights: [
             {
                 id: "default-spotlight",

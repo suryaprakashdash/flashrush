@@ -369,6 +369,50 @@
 
 </section>
 
+<!-- Countdown Timer Settings -->
+<section class="dashboard-panel countdown-management">
+
+    <div class="panel-heading">
+        <div>
+            <span class="panel-eyebrow">STOREFRONT SETTINGS</span>
+            <h3>Countdown Timer</h3>
+            <p>Control the promotional countdown shown on your website.</p>
+        </div>
+    </div>
+
+    <form id="countdownForm">
+
+        <div class="form-group">
+            <label for="countdownDuration">Timer duration (minutes)</label>
+            <input
+                type="number"
+                id="countdownDuration"
+                min="1"
+                max="1440"
+                value="15"
+                required
+            >
+        </div>
+
+        <div class="form-group">
+            <label class="countdown-toggle">
+                <input
+                    type="checkbox"
+                    id="countdownEnabled"
+                    checked
+                >
+                Show countdown on storefront
+            </label>
+        </div>
+
+        <button type="submit" class="primary-button">
+            Save Timer Settings
+        </button>
+
+    </form>
+
+</section>
+
 
     </section>
     </main>

@@ -55,6 +55,10 @@ const removeSpotlightImage = document.getElementById("removeSpotlightImage");
 const spotlightSubmitButton = document.getElementById("spotlightSubmitButton");
 const cancelSpotlightEdit = document.getElementById("cancelSpotlightEdit");
 const spotlightManagementList = document.getElementById("spotlightManagementList");
+const countdownForm = document.getElementById("countdownForm");
+const countdownDuration = document.getElementById("countdownDuration");
+const countdownEnabled = document.getElementById("countdownEnabled");
+
 
 let selectedSpotlightImage = "";
 
@@ -509,6 +513,49 @@ cancelSpotlightEdit.addEventListener("click", resetSpotlightForm);
     renderSpotlightManagement();
     return true;
 }
+
+// ======================================
+// COUNTDOWN TIMER SETTINGS
+// ======================================
+
+// Load saved timer settings into the Admin form
+function loadCountdownSettings() {
+    const appData = getData();
+
+    const settings = appData.countdown || {
+        enabled: true,
+        durationMinutes: 15
+    };
+
+    countdownDuration.value = settings.durationMinutes || 15;
+    countdownEnabled.checked = settings.enabled !== false;
+}
+
+// Save timer settings
+countdownForm.addEventListener("submit", function (event) {
+    event.preventDefault();
+
+    const duration = Number(countdownDuration.value);
+
+    if (!Number.isInteger(duration) || duration < 1 || duration > 1440) {
+        alert("Please enter a duration between 1 and 1440 minutes.");
+        return;
+    }
+
+    const appData = getData();
+
+    appData.countdown = {
+        enabled: countdownEnabled.checked,
+        durationMinutes: duration
+    };
+
+    if (saveAndRefresh(appData)) {
+        alert("Countdown timer settings saved!");
+    }
+});
+
+// Display existing settings when Admin opens
+loadCountdownSettings();
 
     // Dashboard metrics
     function renderDashboard() {

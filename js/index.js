@@ -288,12 +288,15 @@ startSpotlightTimer();
 window.addEventListener("storage", function (event) {
     if (event.key === "flashrush-demo-data") {
         appData = store.loadData();
+    startCountdown();
 
         renderProducts();
 
         currentSpotlightIndex = 0;
         renderSpotlight();
         startSpotlightTimer();
+
+        startCountdown();
     }
 });
 
@@ -468,32 +471,86 @@ window.addEventListener("storage", function (event) {
     document.getElementById("confirmPurchase")
         .addEventListener("click", reserveProduct);
 
-    // Countdown timer
-    let secondsRemaining = 15 * 60;
 
-    function updateCountdown() {
-        const hoursElement = document.getElementById("hours");
-        const minutesElement = document.getElementById("minutes");
-        const secondsElement = document.getElementById("seconds");
 
-        if (!hoursElement || !minutesElement || !secondsElement) return;
+    
+// ======================================
+// DYNAMIC DEMO COUNTDOWN TIMER
+// ======================================
 
-        const hours = Math.floor(secondsRemaining / 3600);
-        const minutes = Math.floor((secondsRemaining % 3600) / 60);
-        const seconds = secondsRemaining % 60;
+const countdownElement = document.querySelector(".countdown");
 
-        hoursElement.textContent = String(hours).padStart(2, "0");
-        minutesElement.textContent = String(minutes).padStart(2, "0");
-        secondsElement.textContent = String(seconds).padStart(2, "0");
+let secondsRemaining = 15 * 60;
 
-        if (secondsRemaining > 0) {
-            secondsRemaining--;
-        }
+
+
+
+function startCountdown() {
+    const settings = appData.countdown || {
+        enabled: true,
+        durationMinutes: 15
+    };
+
+    // Hide or show the complete countdown section,
+    // including DEAL ENDS IN and the timer numbers.
+    if (countdownElement) {
+        countdownElement.hidden = settings.enabled === false;
     }
 
-    // Start storefront
-    renderProducts();
-    updateCountdown();
+    if (settings.enabled === false) {
+        return;
+    }
 
-    window.setInterval(updateCountdown, 1000);
+    let endsAt = Number(settings.endsAt);
+
+    if (!endsAt) {
+        endsAt = Date.now() +
+            (Number(settings.durationMinutes) || 15) * 60 * 1000;
+
+        appData.countdown = {
+            ...settings,
+            endsAt
+        };
+
+        store.saveData(appData);
+    }
+
+    secondsRemaining = Math.max(
+        0,
+        Math.ceil((endsAt - Date.now()) / 1000)
+    );
+
+    updateCountdown();
+}
+
+
+function updateCountdown() {
+    const hours = Math.floor(secondsRemaining / 3600);
+    const minutes = Math.floor((secondsRemaining % 3600) / 60);
+    const seconds = secondsRemaining % 60;
+
+    document.getElementById("hours").textContent =
+        String(hours).padStart(2, "0");
+
+    document.getElementById("minutes").textContent =
+        String(minutes).padStart(2, "0");
+
+    document.getElementById("seconds").textContent =
+        String(seconds).padStart(2, "0");
+
+    if (secondsRemaining > 0) {
+        secondsRemaining--;
+    }
+}
+
+startCountdown();
+
+setInterval(function () {
+    if (appData.countdown?.enabled !== false) {
+        updateCountdown();
+    }
+}, 1000);
+
+// Start storefront
+renderProducts();
 });
