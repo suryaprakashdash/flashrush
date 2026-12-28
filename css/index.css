@@ -261,65 +261,198 @@ button:disabled {
     text-transform: uppercase;
 }
 
-/* The large promotional product panel */
+
+
+/* ========================================
+   FLASH RUSH - SPOTLIGHT CAROUSEL
+======================================== */
 
 .hero-art {
     position: relative;
     min-height: 330px;
-    display: grid;
-    place-items: center;
     overflow: hidden;
     border: 1px solid var(--border);
     border-radius: 24px;
-    background: radial-gradient(circle at 65% 35%, #493025, transparent 38%),
-                linear-gradient(140deg, #1a2027, #101317);
+
+    background: var(--spotlight-bg, #202832);
+    color: var(--spotlight-text, #ffffff);
+
+    transition: background 0.4s ease, color 0.4s ease;
 }
 
-.hero-product {
-    font-size: 140px;
-    filter: drop-shadow(0 25px 25px #0008);
-    transform: rotate(-12deg);
+.spotlight-slide-content {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    background: var(--spotlight-bg, #202832);
+    color: var(--spotlight-text, #ffffff);
 }
+
+/* Product poster */
+
+.spotlight-poster {
+    position: absolute;
+    z-index: 1;
+    top: 5%;
+    left: 10%;
+    width: 80%;
+    height: 72%;
+
+    object-fit: contain;
+    object-position: center;
+}
+
+/* Remove old emoji */
+
+.hero-product,
+.hero-product[hidden] {
+    display: none !important;
+}
+
+/* Discount badge */
 
 .deal-sticker {
     position: absolute;
-    top: 22px;
-    right: 22px;
-    z-index: 1;
-    padding: 12px;
-    border-radius: 50%;
+    z-index: 3;
+    top: 20px;
+    right: 20px;
+
+    max-width: 125px;
+    padding: 12px 16px;
+
+    border-radius: 50px;
     background: var(--purple);
-    color: #fbfbfb;
+    color: #ffffff;
+
     font-size: 11px;
     font-weight: 800;
     text-align: center;
-    transform: rotate(8deg);
 }
 
-.deal-sticker strong {
-    font-size: 22px;
+.deal-sticker[hidden] {
+    display: none !important;
 }
+
+/* Bottom information */
 
 .hero-caption {
     position: absolute;
+    z-index: 4;
     right: 22px;
-    bottom: 20px;
+    bottom: 18px;
     left: 22px;
+
     display: flex;
     justify-content: space-between;
     align-items: end;
+    gap: 15px;
+
+    color: var(--spotlight-text, #ffffff);
 }
 
-.hero-caption span {
-    color: var(--muted);
-    font-size: 10px;
-}
-
-.hero-caption strong {
+#spotlightLabel {
     display: block;
-    margin-top: 5px;
+    color: var(--spotlight-text, #ffffff);
+    font-size: 11px;
+}
+
+#spotlightTitle {
+    display: block;
+    margin-top: 6px;
+
+    color: var(--spotlight-text, #ffffff);
     font: 600 19px "Space Grotesk", sans-serif;
 }
+
+#spotlightDescription {
+    margin: 7px 0;
+    color: var(--spotlight-text, #ffffff);
+    font-size: 12px;
+}
+
+#spotlightButton {
+    display: inline-block;
+    margin-top: 5px;
+
+    color: var(--spotlight-text, #ffffff);
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+#spotlightButton[hidden] {
+    display: none !important;
+}
+
+/* Slide navigation */
+
+.spotlight-navigation {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 10px;
+    flex-shrink: 0;
+
+    color: var(--spotlight-text, #ffffff);
+}
+
+#spotlightCounter {
+    color: var(--spotlight-text, #ffffff);
+    font-size: 11px;
+}
+
+.spotlight-arrows {
+    display: flex;
+    gap: 8px;
+}
+
+.spotlight-arrows button {
+    width: 34px;
+    height: 34px;
+
+    border: 1px solid var(--spotlight-text, #ffffff);
+    border-radius: 50%;
+
+    background: transparent;
+    color: var(--spotlight-text, #ffffff);
+
+    font-size: 20px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.spotlight-arrows button:hover {
+    background: #ffffff25;
+}
+
+.spotlight-arrows button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+/* Responsive */
+
+@media (max-width: 600px) {
+    .hero-art {
+        min-height: 280px;
+    }
+
+    .hero-caption {
+        right: 15px;
+        bottom: 14px;
+        left: 15px;
+    }
+
+    #spotlightTitle {
+        font-size: 16px;
+    }
+
+    .spotlight-poster {
+        width: 90%;
+        left: 5%;
+    }
+}
+
 
 /* 4. Product listing and filters */
 
@@ -1450,4 +1583,434 @@ button:disabled {
 
 .modal-product span {
     font-size: 65px;
+}
+
+/* Spotlight management cards */
+.spotlight-management #spotlightManagementList {
+    display: grid;
+    gap: 14px;
+    margin-top: 16px;
+}
+
+.spotlight-management .managed-order {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    padding: 16px;
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+}
+
+.spotlight-management .managed-order-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.spotlight-management .managed-order-info strong {
+    display: block;
+    margin-bottom: 8px;
+    color: var(--text);
+}
+
+.spotlight-management .managed-order-info p {
+    margin: 5px 0;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.spotlight-management .managed-order-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.spotlight-management .managed-order-actions button {
+    padding: 9px 16px;
+    border: 0;
+    border-radius: 8px;
+    background: #6415d5;
+    color: white;
+    cursor: pointer;
+}
+
+@media (max-width: 600px) {
+    .spotlight-management .managed-order {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
+
+
+/* ========================================
+   SPOTLIGHT MANAGEMENT PANEL
+======================================== */
+
+.spotlight-management {
+    margin-top: 24px;
+    padding: 26px;
+    border-radius: 18px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+}
+
+/* Panel heading */
+
+.spotlight-management .order-management-heading {
+    margin-bottom: 26px;
+}
+
+.spotlight-management h3 {
+    font-size: 22px;
+    margin: 6px 0;
+}
+
+.spotlight-management .section-description {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+/* Form layout */
+
+.spotlight-management .product-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.spotlight-management .form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    min-width: 0;
+}
+
+.spotlight-management .form-field.full-width {
+    grid-column: 1 / -1;
+}
+
+.spotlight-management .form-field label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+}
+
+/* Text inputs */
+
+.spotlight-management input:not([type="color"]),
+.spotlight-management textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: #151a20;
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.2s ease;
+}
+
+.spotlight-management input::placeholder,
+.spotlight-management textarea::placeholder {
+    color: #818995;
+}
+
+.spotlight-management input:focus,
+.spotlight-management textarea:focus {
+    border-color: #7925df;
+}
+
+.spotlight-management textarea {
+    resize: vertical;
+    min-height: 90px;
+}
+
+.spotlight-management small {
+    color: var(--muted);
+    font-size: 11px;
+}
+
+/* Poster upload */
+
+.spotlight-management input[type="file"] {
+    width: 100%;
+    padding: 12px;
+    border: 1px dashed var(--border);
+    border-radius: 10px;
+    background: #151a20;
+    color: #ffffff;
+    cursor: pointer;
+}
+
+.spotlight-management input[type="file"]::file-selector-button {
+    padding: 10px 16px;
+    margin-right: 12px;
+    border: none;
+    border-radius: 7px;
+    background: #6415d5;
+    color: #ffffff;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+/* Poster preview */
+
+.spotlight-management .image-preview {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-top: 12px;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: #151a20;
+}
+
+.spotlight-management .image-preview[hidden] {
+    display: none !important;
+}
+
+.spotlight-management .image-preview img {
+    width: 180px;
+    height: 110px;
+    object-fit: contain;
+    border-radius: 8px;
+    background: #202832;
+}
+
+.spotlight-management .image-preview button {
+    padding: 9px 13px;
+    border: none;
+    border-radius: 7px;
+    background: #dc3545;
+    color: white;
+    cursor: pointer;
+}
+
+/* Color pickers */
+
+.spotlight-management input[type="color"] {
+    width: 100%;
+    height: 48px;
+    padding: 5px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: #151a20;
+    cursor: pointer;
+}
+
+/* Form buttons */
+
+.spotlight-management .product-form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 24px;
+}
+
+.spotlight-management .confirm-button {
+    padding: 13px 24px;
+    border: none;
+    border-radius: 9px;
+    background: #6415d5;
+    color: white;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.spotlight-management .confirm-button:hover {
+    background: #7b2bea;
+}
+
+.spotlight-management .secondary-button {
+    padding: 12px 20px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: transparent;
+    color: var(--text);
+    cursor: pointer;
+}
+
+/* Saved spotlight section */
+
+.spotlight-management .product-list-section {
+    margin-top: 32px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+}
+
+.spotlight-management .product-list-section h4 {
+    margin-bottom: 18px;
+    font-size: 17px;
+}
+
+.spotlight-management #spotlightManagementList {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+}
+
+/* Spotlight cards */
+
+.spotlight-management .managed-order {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 20px;
+    background: #151a20;
+    color: #ffffff;
+    border: 1px solid #343b45;
+    border-radius: 14px;
+    transition: border-color 0.2s ease;
+}
+
+.spotlight-management .managed-order:hover {
+    border-color: #6415d5;
+}
+
+.spotlight-management .managed-order-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.spotlight-management .managed-order-info strong {
+    display: block;
+    margin-bottom: 9px;
+    color: #ffffff;
+    font-size: 16px;
+}
+
+.spotlight-management .managed-order-info p {
+    margin: 6px 0;
+    color: #b0b8c3;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+/* Spotlight poster thumbnail */
+
+.spotlight-management .spotlight-admin-thumbnail {
+    display: block;
+    width: 190px;
+    height: 110px;
+    margin-bottom: 14px;
+    object-fit: contain;
+    background: #202832;
+    border-radius: 9px;
+    border: 1px solid #343b45;
+}
+
+/* Slide status */
+
+.spotlight-management .managed-order-info span {
+    display: inline-block;
+    margin-top: 8px;
+    padding: 5px 10px;
+    border-radius: 20px;
+    background: #173e32;
+    color: #55d6a3;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+/* Edit and delete buttons */
+
+.spotlight-management .managed-order-actions {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    flex-shrink: 0;
+}
+
+.spotlight-management .managed-order-actions button {
+    padding: 10px 17px;
+    border: none;
+    border-radius: 8px;
+    background: #6415d5;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.spotlight-management .managed-order-actions button:hover {
+    background: #7b2bea;
+}
+
+.spotlight-management .managed-order-actions button[data-spotlight-action="delete"] {
+    background: #bd303f;
+}
+
+.spotlight-management .managed-order-actions button[data-spotlight-action="delete"]:hover {
+    background: #e04453;
+}
+
+/* Empty state */
+
+.spotlight-management .empty-message {
+    padding: 25px;
+    text-align: center;
+    color: var(--muted);
+    border: 1px dashed var(--border);
+    border-radius: 12px;
+}
+
+/* Responsive layout */
+
+@media (max-width: 700px) {
+
+    .spotlight-management {
+        padding: 18px;
+    }
+
+    .spotlight-management .product-form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .spotlight-management .form-field.full-width {
+        grid-column: auto;
+    }
+
+    .spotlight-management .managed-order {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .spotlight-management .managed-order-actions {
+        width: 100%;
+    }
+
+    .spotlight-management .managed-order-actions button {
+        flex: 1;
+    }
+
+    .spotlight-management .image-preview {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .spotlight-management .image-preview img {
+        width: 100%;
+        height: 160px;
+    }
+
+    .spotlight-management .spotlight-admin-thumbnail {
+        width: 100%;
+        height: 160px;
+    }
+}
+.spotlight-admin-thumbnail {
+    display: block;
+    width: 180px;
+    height: 100px;
+    object-fit: contain;
+    border-radius: 8px;
+    margin-bottom: 14px;
 }

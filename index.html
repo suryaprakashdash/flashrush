@@ -76,17 +76,49 @@
                 </div>
             </div>
 
-            <div class="hero-art">
-                <div class="deal-sticker">UP TO<br><strong>60%</strong><br>OFF</div>
-                <div class="hero-product" aria-hidden="true">🎧</div>
-                <div class="hero-caption">
-                    <div>
-                        <span>Today's spotlight</span>
-                        <strong>Sound without limits.</strong>
-                    </div>
-                    <span>01 / 04</span>
+            
+<div class="hero-art" id="spotlightCarousel">
+
+    <div class="spotlight-slide-content" id="spotlightSlideContent">
+        <div class="deal-sticker" id="spotlightDiscount">
+            UP TO<br><strong>60%</strong><br>OFF
+        </div>
+
+        <img
+            class="spotlight-poster"
+            id="spotlightPosterImage"
+            src=""
+            alt=""
+            hidden
+        >
+
+<div class="hero-product" id="spotlightFallback" hidden></div>
+        <div class="hero-caption">
+            <div>
+                <span id="spotlightLabel">Today's spotlight</span>
+                <strong id="spotlightTitle">Sound without limits.</strong>
+                <p id="spotlightDescription"></p>
+                <a id="spotlightButton" href="#deals" hidden>
+                    Explore deal →
+                </a>
+            </div>
+
+            <div class="spotlight-navigation">
+                <span id="spotlightCounter">01 / 04</span>
+
+                <div class="spotlight-arrows">
+                    <button type="button" id="spotlightPrevious"
+                        aria-label="Previous spotlight">‹</button>
+
+                    <button type="button" id="spotlightNext"
+                        aria-label="Next spotlight">›</button>
                 </div>
             </div>
+        </div>
+    </div>
+
+</div>
+
         </section>
 
         <section class="container deals-section" id="deals">

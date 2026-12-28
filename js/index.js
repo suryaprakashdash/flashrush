@@ -150,17 +150,154 @@ let appData = store.loadData();
         visibleProducts.map(createProductCard).join("");
 }
 
+
+// ======================================
+// TODAY'S SPOTLIGHT CAROUSEL
+// ======================================
+
+const spotlightCarousel = document.getElementById("spotlightCarousel");
+const spotlightSlideContent = document.getElementById("spotlightSlideContent");
+const spotlightPosterImage = document.getElementById("spotlightPosterImage");
+const spotlightFallback = document.getElementById("spotlightFallback");
+const spotlightDiscount = document.getElementById("spotlightDiscount");
+const spotlightLabel = document.getElementById("spotlightLabel");
+const spotlightTitle = document.getElementById("spotlightTitle");
+const spotlightDescription = document.getElementById("spotlightDescription");
+const spotlightButton = document.getElementById("spotlightButton");
+const spotlightCounter = document.getElementById("spotlightCounter");
+const spotlightPrevious = document.getElementById("spotlightPrevious");
+const spotlightNext = document.getElementById("spotlightNext");
+
+let currentSpotlightIndex = 0;
+let spotlightTimer;
+
+const defaultSpotlights = [{
+    label: "Today's spotlight",
+    discount: "UP TO 60% OFF",
+    title: "Sound without limits.",
+    description: "Discover premium audio deals.",
+    image: "",
+    background: "#202832",
+    textColor: "#ffffff",
+    buttonText: "Explore deal",
+    buttonLink: "#deals"
+}];
+
+function getActiveSpotlights() {
+    const slides = Array.isArray(appData.spotlights)
+        ? appData.spotlights.filter(slide => slide.enabled !== false)
+        : [];
+
+    return slides.length ? slides.slice(0, 4) : defaultSpotlights;
+}
+
+
+function renderSpotlight() {
+    const slides = getActiveSpotlights();
+
+    if (currentSpotlightIndex >= slides.length) {
+        currentSpotlightIndex = 0;
+    }
+
+    const slide = slides[currentSpotlightIndex];
+
+    const background = /^#[0-9a-fA-F]{6}$/.test(slide.background || "")
+        ? slide.background
+        : "#202832";
+
+    const textColor = /^#[0-9a-fA-F]{6}$/.test(slide.textColor || "")
+        ? slide.textColor
+        : "#ffffff";
+
+    // Apply custom spotlight colors
+    spotlightCarousel.style.setProperty("--spotlight-bg", background);
+    spotlightCarousel.style.setProperty("--spotlight-text", textColor);
+
+    // Spotlight text
+    spotlightLabel.textContent = slide.label || "Today's spotlight";
+    spotlightTitle.textContent = slide.title || "";
+    spotlightDescription.textContent = slide.description || "";
+
+    // Discount badge
+    if (slide.discount) {
+        spotlightDiscount.hidden = false;
+        spotlightDiscount.textContent = slide.discount;
+    } else {
+        spotlightDiscount.hidden = true;
+    }
+
+    // Spotlight poster
+    if (slide.image) {
+        spotlightPosterImage.src = slide.image;
+        spotlightPosterImage.alt = slide.title || "Spotlight poster";
+        spotlightPosterImage.hidden = false;
+        spotlightFallback.hidden = true;
+    } else {
+        spotlightPosterImage.hidden = true;
+        spotlightFallback.hidden = true;
+    }
+
+    // Spotlight button
+    if (slide.buttonText && slide.buttonLink) {
+        spotlightButton.textContent = slide.buttonText + " →";
+        spotlightButton.href = slide.buttonLink;
+        spotlightButton.hidden = false;
+    } else {
+        spotlightButton.hidden = true;
+    }
+
+    // Slide counter
+    spotlightCounter.textContent =
+        `${String(currentSpotlightIndex + 1).padStart(2, "0")} / ${String(slides.length).padStart(2, "0")}`;
+
+    // Navigation controls
+    spotlightPrevious.disabled = slides.length <= 1;
+    spotlightNext.disabled = slides.length <= 1;
+}
+
+
+function changeSpotlight(direction) {
+    const slides = getActiveSpotlights();
+
+    if (slides.length <= 1) return;
+
+    currentSpotlightIndex =
+        (currentSpotlightIndex + direction + slides.length) % slides.length;
+
+    renderSpotlight();
+    startSpotlightTimer();
+}
+
+function startSpotlightTimer() {
+    window.clearInterval(spotlightTimer);
+
+    if (getActiveSpotlights().length > 1) {
+        spotlightTimer = window.setInterval(() => {
+            changeSpotlight(1);
+        }, 5000);
+    }
+}
+
+spotlightPrevious.addEventListener("click", () => changeSpotlight(-1));
+spotlightNext.addEventListener("click", () => changeSpotlight(1));
+
+renderSpotlight();
+startSpotlightTimer();
+
+
 window.addEventListener("storage", function (event) {
     if (event.key === "flashrush-demo-data") {
         appData = store.loadData();
+
         renderProducts();
+
+        currentSpotlightIndex = 0;
+        renderSpotlight();
+        startSpotlightTimer();
     }
 });
 
-// Your next existing function continues below
-function openPurchaseModal(productId) {
-    // Exis
-}
+
 
     function openPurchaseModal(productId) {
         const product = findProduct(productId);

@@ -45,6 +45,19 @@ const orderSearch = document.getElementById("orderSearch");
 const orderStatusFilter = document.getElementById("orderStatusFilter");
 const orderManagementList = document.getElementById("orderManagementList");
 
+// Spotlight management elements
+const spotlightForm = document.getElementById("spotlightForm");
+const spotlightId = document.getElementById("spotlightId");
+const spotlightPoster = document.getElementById("spotlightPoster");
+const spotlightImagePreviewContainer = document.getElementById("spotlightImagePreviewContainer");
+const spotlightImagePreview = document.getElementById("spotlightImagePreview");
+const removeSpotlightImage = document.getElementById("removeSpotlightImage");
+const spotlightSubmitButton = document.getElementById("spotlightSubmitButton");
+const cancelSpotlightEdit = document.getElementById("cancelSpotlightEdit");
+const spotlightManagementList = document.getElementById("spotlightManagementList");
+
+let selectedSpotlightImage = "";
+
     if (
         !dashboard ||
         !grossSales ||
@@ -169,15 +182,333 @@ removeProductImage.addEventListener("click", function () {
     productImageInput.value = "";
     showImagePreview("");
 });
-    function saveAndRefresh(data) {
-        if (!store.saveData(data)) {
-            alert("Unable to save changes. Please try again.");
-            return false;
+
+
+// ======================================
+// SPOTLIGHT MANAGEMENT
+// ======================================
+
+// Compress spotlight poster
+async function compressSpotlightImage(file) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+
+        reader.onload = function () {
+            const image = new Image();
+
+            image.onload = function () {
+                const maxDimension = 1400;
+                const scale = Math.min(
+                    1,
+                    maxDimension / Math.max(image.width, image.height)
+                );
+
+                const canvas = document.createElement("canvas");
+                canvas.width = Math.round(image.width * scale);
+                canvas.height = Math.round(image.height * scale);
+
+                const context = canvas.getContext("2d");
+                context.drawImage(image, 0, 0, canvas.width, canvas.height);
+
+                resolve(canvas.toDataURL("image/jpeg", 0.78));
+            };
+
+            image.onerror = () => reject(new Error("Invalid poster."));
+            image.src = reader.result;
+        };
+
+        reader.onerror = () => reject(new Error("Could not read poster."));
+        reader.readAsDataURL(file);
+    });
+}
+
+// Preview spotlight poster
+function showSpotlightPreview(imageData) {
+    selectedSpotlightImage = imageData || "";
+
+    if (selectedSpotlightImage) {
+        spotlightImagePreview.src = selectedSpotlightImage;
+        spotlightImagePreviewContainer.hidden = false;
+    } else {
+        spotlightImagePreview.removeAttribute("src");
+        spotlightImagePreviewContainer.hidden = true;
+    }
+}
+
+// Handle poster selection
+spotlightPoster.addEventListener("change", async function () {
+    const file = spotlightPoster.files[0];
+
+    if (!file) return;
+
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+        alert("Please select a JPG, PNG or WEBP poster.");
+        spotlightPoster.value = "";
+        return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+        alert("Poster size must be below 5 MB.");
+        spotlightPoster.value = "";
+        return;
+    }
+
+    try {
+        const compressedImage = await compressSpotlightImage(file);
+        showSpotlightPreview(compressedImage);
+    } catch (error) {
+        alert("Unable to process this poster.");
+        spotlightPoster.value = "";
+    }
+});
+
+// Remove poster
+removeSpotlightImage.addEventListener("click", function () {
+    spotlightPoster.value = "";
+    showSpotlightPreview("");
+});
+
+// Reset spotlight form
+function resetSpotlightForm() {
+    spotlightForm.reset();
+    spotlightId.value = "";
+    spotlightPoster.value = "";
+    showSpotlightPreview("");
+
+    spotlightSubmitButton.textContent = "Add Spotlight";
+    cancelSpotlightEdit.hidden = true;
+}
+
+
+
+// Render spotlight management list
+function renderSpotlightManagement() {
+    const appData = getData();
+    const slides = appData.spotlights || [];
+
+    if (slides.length === 0) {
+        spotlightManagementList.innerHTML =
+            '<p class="empty-message">No spotlight slides added yet.</p>';
+        return;
+    }
+
+    spotlightManagementList.innerHTML = slides.map((slide, index) => {
+        const background = /^#[0-9a-fA-F]{6}$/.test(slide.background || "")
+            ? slide.background
+            : "#202832";
+
+        const textColor = /^#[0-9a-fA-F]{6}$/.test(slide.textColor || "")
+            ? slide.textColor
+            : "#ffffff";
+
+        return `
+            <article class="managed-order"
+                style="background:${background}; color:${textColor};">
+
+                <div class="managed-order-info">
+
+                    ${slide.image ? `
+                        <img
+                            src="${slide.image}"
+                            alt="${escapeHTML(slide.title)}"
+                            class="spotlight-admin-thumbnail">
+                    ` : ""}
+
+                    <strong style="color:${textColor}">
+                        Slide ${index + 1}: ${escapeHTML(slide.title)}
+                    </strong>
+
+                    <p style="color:${textColor}">
+                        ${escapeHTML(slide.label || "")}
+                    </p>
+
+                    <p style="color:${textColor}">
+                        ${escapeHTML(slide.discount || "No discount badge")}
+                    </p>
+
+                    <p style="color:${textColor}">
+                        ${escapeHTML(slide.description || "")}
+                    </p>
+
+                    <span>${slide.enabled ? "Active" : "Disabled"}</span>
+
+                </div>
+
+                <div class="managed-order-actions">
+
+                    <button type="button"
+                        data-spotlight-action="edit"
+                        data-spotlight-id="${escapeHTML(slide.id)}">
+                        Edit
+                    </button>
+
+                    <button type="button"
+                        data-spotlight-action="delete"
+                        data-spotlight-id="${escapeHTML(slide.id)}">
+                        Delete
+                    </button>
+
+                </div>
+
+            </article>
+        `;
+    }).join("");
+}
+
+
+// Add or update spotlight
+spotlightForm.addEventListener("submit", function (event) {
+    event.preventDefault();
+
+    const title = document.getElementById("spotlightTitle").value.trim();
+    const label = document.getElementById("spotlightLabel").value.trim();
+    const discount = document.getElementById("spotlightDiscount").value.trim();
+    const description = document.getElementById("spotlightDescription").value.trim();
+    const buttonText = document.getElementById("spotlightButtonText").value.trim();
+    const buttonLink = document.getElementById("spotlightButtonLink").value.trim();
+    const background = document.getElementById("spotlightBackground").value;
+    const textColor = document.getElementById("spotlightTextColor").value;
+
+    if (!title) {
+        alert("Please enter a spotlight heading.");
+        return;
+    }
+
+    if (!selectedSpotlightImage) {
+        alert("Please upload a spotlight poster.");
+        return;
+    }
+
+    const appData = getData();
+
+    if (!Array.isArray(appData.spotlights)) {
+        appData.spotlights = [];
+    }
+
+    const currentId = spotlightId.value;
+
+    if (currentId) {
+        const slide = appData.spotlights.find(
+            item => String(item.id) === String(currentId)
+        );
+
+        if (!slide) {
+            alert("Spotlight slide not found.");
+            return;
         }
 
-        renderDashboard();
-        return true;
+        Object.assign(slide, {
+            image: selectedSpotlightImage,
+            label,
+            discount,
+            title,
+            description,
+            buttonText,
+            buttonLink,
+            background,
+            textColor
+        });
+
+    } else {
+        if (appData.spotlights.length >= 4) {
+            alert("You can add a maximum of 4 spotlight slides.");
+            return;
+        }
+
+        const newId = Date.now();
+
+        appData.spotlights.push({
+            id: newId,
+            image: selectedSpotlightImage,
+            label,
+            discount,
+            title,
+            description,
+            buttonText,
+            buttonLink,
+            background,
+            textColor,
+            enabled: true
+        });
     }
+
+    if (saveAndRefresh(appData)) {
+        resetSpotlightForm();
+        renderSpotlightManagement();
+        alert(currentId
+            ? "Spotlight updated successfully!"
+            : "Spotlight added successfully!");
+    }
+});
+
+// Edit and delete spotlight slides
+spotlightManagementList.addEventListener("click", function (event) {
+    const button = event.target.closest("[data-spotlight-action]");
+
+    if (!button) return;
+
+    const action = button.dataset.spotlightAction;
+    const id = button.dataset.spotlightId;
+    const appData = getData();
+
+    const slide = (appData.spotlights || []).find(
+        item => String(item.id) === String(id)
+    );
+
+    if (!slide) return;
+
+    if (action === "edit") {
+        spotlightId.value = slide.id;
+
+        spotlightPoster.value = "";
+        showSpotlightPreview(slide.image);
+
+        document.getElementById("spotlightLabel").value = slide.label || "";
+        document.getElementById("spotlightDiscount").value = slide.discount || "";
+        document.getElementById("spotlightTitle").value = slide.title || "";
+        document.getElementById("spotlightDescription").value = slide.description || "";
+        document.getElementById("spotlightButtonText").value = slide.buttonText || "";
+        document.getElementById("spotlightButtonLink").value = slide.buttonLink || "";
+        document.getElementById("spotlightBackground").value = slide.background || "#202832";
+        document.getElementById("spotlightTextColor").value = slide.textColor || "#ffffff";
+
+        spotlightSubmitButton.textContent = "Save Changes";
+        cancelSpotlightEdit.hidden = false;
+
+        spotlightForm.scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+        });
+    }
+
+    if (action === "delete") {
+        if (!confirm("Delete this spotlight slide?")) return;
+
+        appData.spotlights = appData.spotlights.filter(
+            item => String(item.id) !== String(id)
+        );
+
+        if (saveAndRefresh(appData)) {
+            resetSpotlightForm();
+            renderSpotlightManagement();
+            alert("Spotlight deleted successfully.");
+        }
+    }
+});
+
+// Cancel spotlight editing
+cancelSpotlightEdit.addEventListener("click", resetSpotlightForm);
+
+   function saveAndRefresh(data) {
+    if (!store.saveData(data)) {
+        alert("Unable to save changes. Please try again.");
+        return false;
+    }
+
+    renderDashboard();
+    renderSpotlightManagement();
+    return true;
+}
 
     // Dashboard metrics
     function renderDashboard() {
@@ -666,6 +997,8 @@ removeProductImage.addEventListener("click", function () {
     window.addEventListener("focus", renderDashboard);
     window.addEventListener("storage", renderDashboard);
 
-    // Initial dashboard render
+    
     renderDashboard();
+renderSpotlightManagement();
+
 });

@@ -60,12 +60,31 @@
         }
     ];
 
-    function createInitialData() {
-        return {
-            products: startingProducts.map(product => ({ ...product })),
-            orders: []
-        };
-    }
+    
+function createInitialData() {
+    return {
+        products: startingProducts.map(product => ({ ...product })),
+        orders: [],
+
+        // Default Spotlight shown when the website is opened for the first time
+        spotlights: [
+            {
+                id: "default-spotlight",
+                label: "FLASHRUSH EXCLUSIVE",
+                discount: "UP TO 60% OFF",
+                title: "Big deals. Small prices.",
+                description: "Discover exciting deals on your favourite products.",
+                image: "",
+                background: "#202832",
+                textColor: "#ffffff",
+                buttonText: "Explore deals",
+                buttonLink: "#deals",
+                enabled: true
+            }
+        ]
+    };
+}
+
 
     function isValidData(data) {
         return Boolean(
@@ -75,25 +94,38 @@
         );
     }
 
-    function loadData() {
-        try {
-            const savedData = localStorage.getItem(STORAGE_KEY);
+   
+function loadData() {
+    try {
+        const savedData = localStorage.getItem(STORAGE_KEY);
 
-            if (!savedData) {
-                return createInitialData();
-            }
-
-            const parsedData = JSON.parse(savedData);
-
-            if (isValidData(parsedData)) {
-                return parsedData;
-            }
-        } catch (error) {
-            console.warn("FlashRush: saved data could not be loaded.", error);
+        if (!savedData) {
+            return createInitialData();
         }
 
-        return createInitialData();
+        const parsedData = JSON.parse(savedData);
+
+        if (isValidData(parsedData)) {
+
+            // Add the default Spotlight to existing visitor data
+            // if no Spotlight has been saved yet.
+            if (
+                !Array.isArray(parsedData.spotlights) ||
+                parsedData.spotlights.length === 0
+            ) {
+                parsedData.spotlights = createInitialData().spotlights;
+                saveData(parsedData);
+            }
+
+            return parsedData;
+        }
+    } catch (error) {
+        console.warn("FlashRush: saved data could not be loaded.", error);
     }
+
+    return createInitialData();
+}
+
 
     function saveData(data) {
         if (!isValidData(data)) {

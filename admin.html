@@ -221,6 +221,115 @@
 
 </section>
 
+<!-- Spotlight Management -->
+<section class="dashboard-panel spotlight-management">
+
+    <div class="order-management-heading">
+        <div>
+            <p class="eyebrow">Storefront control</p>
+            <h3>Spotlight Management</h3>
+            <p class="section-description">
+                Create and manage promotional slides on your storefront.
+            </p>
+        </div>
+    </div>
+
+    <form id="spotlightForm">
+
+        <input type="hidden" id="spotlightId">
+
+        <div class="product-form-grid">
+
+            <div class="form-field full-width">
+                <label for="spotlightPoster">Poster image</label>
+                <input
+                    type="file"
+                    id="spotlightPoster"
+                    accept="image/png, image/jpeg, image/webp"
+                >
+
+                <div class="image-preview" id="spotlightImagePreviewContainer" hidden>
+                    <img id="spotlightImagePreview" alt="Spotlight poster preview">
+                    <button type="button" id="removeSpotlightImage">
+                        Remove poster
+                    </button>
+                </div>
+
+                <small>Upload JPG, PNG or WEBP. Maximum size: 5 MB.</small>
+            </div>
+
+            <div class="form-field">
+                <label for="spotlightLabel">Small label</label>
+                <input type="text" id="spotlightLabel"
+                    maxlength="40" placeholder="Today's spotlight">
+            </div>
+
+            <div class="form-field">
+                <label for="spotlightDiscount">Discount badge</label>
+                <input type="text" id="spotlightDiscount"
+                    maxlength="30" placeholder="UP TO 60% OFF">
+            </div>
+
+            <div class="form-field full-width">
+                <label for="spotlightTitle">Main heading</label>
+                <input type="text" id="spotlightTitle"
+                    maxlength="80" placeholder="Sound without limits." required>
+            </div>
+
+            <div class="form-field full-width">
+                <label for="spotlightDescription">Description</label>
+                <textarea id="spotlightDescription"
+                    rows="3" maxlength="200"
+                    placeholder="Write your promotional description..."></textarea>
+            </div>
+
+            <div class="form-field">
+                <label for="spotlightButtonText">Button text</label>
+                <input type="text" id="spotlightButtonText"
+                    maxlength="30" placeholder="Explore deal">
+            </div>
+
+            <div class="form-field">
+                <label for="spotlightButtonLink">Button destination</label>
+                <input type="text" id="spotlightButtonLink"
+                    placeholder="#products">
+            </div>
+
+            <div class="form-field">
+                <label for="spotlightBackground">Background color</label>
+                <input type="color" id="spotlightBackground"
+                    value="#202832">
+            </div>
+
+            <div class="form-field">
+                <label for="spotlightTextColor">Text color</label>
+                <input type="color" id="spotlightTextColor"
+                    value="#ffffff">
+            </div>
+
+        </div>
+
+        <div class="product-form-actions">
+            <button type="submit" class="confirm-button"
+                id="spotlightSubmitButton">
+                Add Spotlight
+            </button>
+
+            <button type="button" class="secondary-button"
+                id="cancelSpotlightEdit" hidden>
+                Cancel
+            </button>
+        </div>
+
+    </form>
+
+    <div class="product-list-section">
+        <h4>All Spotlight Slides</h4>
+        <div id="spotlightManagementList"></div>
+    </div>
+
+</section>
+
 <!-- Order Management -->
 <section class="dashboard-panel order-management">
 
