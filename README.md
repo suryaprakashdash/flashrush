@@ -7,15 +7,20 @@ This project is being developed continuously. New features, improvements, and ba
 
 
 ## Folder structure
-```text
-flashrush/
+```project/
+│
 ├── index.html
+├── admin.html
+├── README.md
+│
 ├── css/
-│   └── style.css
-├── js/
-│   └── script.js
-└── README.md
-```
+│   └── index.css
+│
+└── js/
+    ├── index.js
+    ├── admin.js
+    ├── storage.js
+    └── navigation.js```
 
 ## Run
 Open `index.html` in a browser. The stylesheet and JavaScript are linked using relative paths.
