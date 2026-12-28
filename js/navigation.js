@@ -1,8 +1,12 @@
-// FlashRush navigation
+
+/*
+ * FlashRush - Page navigation
+ */
 
 document.addEventListener("DOMContentLoaded", function () {
+    "use strict";
 
-    // Storefront to Admin Dashboard
+    // Storefront → Admin Dashboard
     const adminToggle = document.getElementById("adminToggle");
 
     if (adminToggle) {
@@ -11,7 +15,7 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
-    // Admin Dashboard to Storefront
+    // Admin Dashboard → Storefront
     const backToStore = document.getElementById("backToStore");
 
     if (backToStore) {
@@ -19,5 +23,4 @@ document.addEventListener("DOMContentLoaded", function () {
             window.location.href = "./index.html";
         });
     }
-
 });
