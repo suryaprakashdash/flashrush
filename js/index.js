@@ -14,7 +14,7 @@ document.addEventListener("DOMContentLoaded", function () {
         return;
     }
 
-    const appData = store.loadData();
+let appData = store.loadData();
 
     const productGrid = document.getElementById("productGrid");
     const purchaseModal = document.getElementById("purchaseModal");
@@ -75,9 +75,18 @@ document.addEventListener("DOMContentLoaded", function () {
             <article class="product-card">
                 <div class="product-image">
                     <span class="product-tag">${product.tag}</span>
-                    <span class="product-emoji" aria-hidden="true">
-                        ${product.emoji}
-                    </span>
+                    ${
+    product.image
+        ? `<img
+            class="product-photo"
+            src="${product.image}"
+            alt="${product.name}"
+            loading="lazy"
+        >`
+        : `<span class="product-emoji" aria-hidden="true">
+            ${product.emoji || "📦"}
+        </span>`
+}
                 </div>
 
                 <div class="product-details">
@@ -117,29 +126,41 @@ document.addEventListener("DOMContentLoaded", function () {
         `;
     }
 
-    function renderProducts() {
-        const visibleProducts = appData.products.filter(product => {
-            const matchesCategory =
-                activeFilter === "all" ||
-                product.category === activeFilter;
+   function renderProducts() {
+    const visibleProducts = appData.products.filter(product => {
+        const matchesCategory =
+            activeFilter === "all" ||
+            product.category === activeFilter;
 
-            const searchableText =
-                `${product.name} ${product.category} ${product.tag}`.toLowerCase();
+        const searchableText =
+            `${product.name} ${product.category} ${product.tag}`.toLowerCase();
 
-            const matchesSearch = searchableText.includes(searchTerm);
+        const matchesSearch = searchableText.includes(searchTerm);
 
-            return matchesCategory && matchesSearch;
-        });
+        return matchesCategory && matchesSearch;
+    });
 
-        if (visibleProducts.length === 0) {
-            productGrid.innerHTML =
-                '<p class="empty-message">No products match your search.</p>';
-            return;
-        }
-
+    if (visibleProducts.length === 0) {
         productGrid.innerHTML =
-            visibleProducts.map(createProductCard).join("");
+            '<p class="empty-message">No products match your search.</p>';
+        return;
     }
+
+    productGrid.innerHTML =
+        visibleProducts.map(createProductCard).join("");
+}
+
+window.addEventListener("storage", function (event) {
+    if (event.key === "flashrush-demo-data") {
+        appData = store.loadData();
+        renderProducts();
+    }
+});
+
+// Your next existing function continues below
+function openPurchaseModal(productId) {
+    // Exis
+}
 
     function openPurchaseModal(productId) {
         const product = findProduct(productId);
@@ -152,7 +173,11 @@ document.addEventListener("DOMContentLoaded", function () {
         selectedProductId = productId;
         selectedQuantity = 1;
 
-        document.getElementById("modalEmoji").textContent = product.emoji;
+        const modalProductImage = document.getElementById("modalProductImage");
+
+        modalProductImage.innerHTML = product.image
+            ? `<img src="${product.image}" alt="${product.name}">`
+            : `<span>${product.emoji || "📦"}</span>`;
         document.getElementById("modalName").textContent = product.name;
         document.getElementById("modalDescription").textContent =
             product.description;

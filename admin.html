@@ -114,17 +114,6 @@
             </div>
 
             <div class="form-field">
-                <label for="productEmoji">Product emoji</label>
-                <input
-                    type="text"
-                    id="productEmoji"
-                    maxlength="8"
-                    placeholder="Example: 🎧"
-                    required
-                >
-            </div>
-
-            <div class="form-field">
                 <label for="productPrice">Selling price (₹)</label>
                 <input
                     type="number"
@@ -159,18 +148,57 @@
                     required
                 >
             </div>
+<div class="form-field full-width">
+    <label for="productImage">Product photo</label>
 
-            <div class="form-field full-width">
-                <label for="productDescription">Description</label>
-                <textarea
-                    id="productDescription"
-                    rows="3"
-                    maxlength="250"
-                    placeholder="Write a short product description..."
-                    required
-                ></textarea>
-            </div>
+    <input
+        type="file"
+        id="productImage"
+        accept="image/png, image/jpeg, image/webp"
+    >
 
+    <div class="image-preview" id="imagePreviewContainer" hidden>
+        <img id="imagePreview" alt="Product image preview">
+        <button type="button" id="removeProductImage">
+            Remove photo
+        </button>
+</div>
+
+    <small>Upload JPG, PNG or WEBP. Maximum file size: 5 MB.</small>
+    </div>
+<div class="form-field full-width">
+    <label for="productDescription">Description</label>
+    <textarea
+        id="productDescription"
+        rows="3"
+        maxlength="250"
+        placeholder="Write a short product description..."
+        required
+    ></textarea>
+</div>
+
+    <!-- Product Deal Information -->
+<div class="form-field">
+    <label for="productDealTitle">Deal title (optional)</label>
+    <input
+        type="text"
+        id="productDealTitle"
+        maxlength="60"
+        placeholder="Example: Limited Time Mega Deal"
+    >
+</div>
+
+<div class="form-field full-width">
+    <label for="productOfferDescription">
+        Offer description (optional)
+    </label>
+    <textarea
+        id="productOfferDescription"
+        rows="2"
+        maxlength="160"
+        placeholder="Example: Extra savings on selected products..."
+    ></textarea>
+</div>
         </div>
 
         <div class="product-form-actions">
@@ -192,6 +220,46 @@
     </div>
 
 </section>
+
+<!-- Order Management -->
+<section class="dashboard-panel order-management">
+
+    <div class="order-management-heading">
+        <div>
+            <p class="eyebrow">Sales control</p>
+            <h3>Order Management</h3>
+            <p class="section-description">
+                Search, review and manage customer orders.
+            </p>
+        </div>
+    </div>
+
+    <!-- Search and Filter -->
+    <div class="order-tools">
+        <input
+            type="search"
+            id="orderSearch"
+            placeholder="Search by order ID or product name..."
+            aria-label="Search orders"
+        >
+
+        <select id="orderStatusFilter" aria-label="Filter orders by status">
+            <option value="all">All orders</option>
+            <option value="Pending">Pending</option>
+            <option value="Confirmed">Confirmed</option>
+            <option value="Shipped">Shipped</option>
+            <option value="Delivered">Delivered</option>
+            <option value="Cancelled">Cancelled</option>
+        </select>
+    </div>
+
+    <!-- Orders List -->
+    <div id="orderManagementList" class="order-management-list">
+        <p class="empty-message">Loading orders...</p>
+    </div>
+
+</section>
+
 
     </section>
     </main>
